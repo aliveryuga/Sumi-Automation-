@@ -20,15 +20,18 @@ jobs:
           yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Generate Gradle Wrapper if missing
+      - name: Setup Gradle Wrapper
         run: |
           if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin
+            mkdir -p /tmp/gw
+            gradle wrapper --gradle-version 8.7 --distribution-type bin -p /tmp/gw
+            cp /tmp/gw/gradlew .
+            cp -r /tmp/gw/gradle .
           fi
           chmod +x ./gradlew
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
