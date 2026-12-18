@@ -5,6 +5,7 @@ on:
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  JAVA_TOOL_OPTIONS: "-Dorg.gradle.daemon=false"
 
 jobs:
   build:
@@ -25,12 +26,14 @@ jobs:
 
       - name: Bootstrap Gradle 8.7 Wrapper
         run: |
+          pkill -f 'GradleDaemon' || true
+          DIST_DIR="$RUNNER_TEMP/gradle-8.7"
           if [ ! -f ./gradlew ] || [ ! -f ./gradle/wrapper/gradle-wrapper.jar ]; then
-            curl -fsSL "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o /tmp/gradle-8.7.zip
-            unzip -q /tmp/gradle-8.7.zip -d /tmp/gradle-dist
-            /tmp/gradle-dist/gradle-8.7/bin/gradle --no-daemon wrapper --gradle-version 8.7 --distribution-type bin
-            /tmp/gradle-dist/gradle-8.7/bin/gradle --stop || true
-            rm -rf /tmp/gradle-8.7.zip /tmp/gradle-dist
+            curl -fsSL "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o "$RUNNER_TEMP/gradle-8.7.zip"
+            rm -rf "$DIST_DIR"
+            unzip -q "$RUNNER_TEMP/gradle-8.7.zip" -d "$RUNNER_TEMP"
+            "$DIST_DIR/bin/gradle" --no-daemon -Dorg.gradle.daemon=false wrapper --gradle-version 8.7 --distribution-type bin
+            "$DIST_DIR/bin/gradle" --stop || true
           fi
           mkdir -p gradle/wrapper
           cat > gradle/wrapper/gradle-wrapper.properties <<'EOF'
@@ -41,7 +44,7 @@ jobs:
           zipStorePath=wrapper/dists
           EOF
           chmod +x ./gradlew
-          ./gradlew --no-daemon --version
+          ./gradlew --no-daemon -Dorg.gradle.daemon=false --version
 
       - name: Generate Launcher Icons from PNG
         run: |
@@ -78,7 +81,7 @@ jobs:
           fi
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.daemon=false --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
