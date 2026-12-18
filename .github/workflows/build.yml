@@ -20,12 +20,24 @@ jobs:
           yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Setup Gradle Wrapper
+      - name: Bootstrap Gradle 8.7 Wrapper
         run: |
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin -Dorg.gradle.configureondemand=false --offline || gradle wrapper --gradle-version 8.7 --distribution-type bin
+          if [ ! -f ./gradlew ] || [ ! -f ./gradle/wrapper/gradle-wrapper.jar ]; then
+            curl -fsSL "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o /tmp/gradle-8.7.zip
+            unzip -q /tmp/gradle-8.7.zip -d /tmp/gradle-dist
+            /tmp/gradle-dist/gradle-8.7/bin/gradle wrapper --gradle-version 8.7 --distribution-type bin
+            rm -rf /tmp/gradle-8.7.zip /tmp/gradle-dist
           fi
+          mkdir -p gradle/wrapper
+          cat > gradle/wrapper/gradle-wrapper.properties <<'EOF'
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          EOF
           chmod +x ./gradlew
+          ./gradlew --version
 
       - name: Generate Launcher Icons from PNG
         run: |
