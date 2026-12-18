@@ -1,1 +1,4 @@
+<resources>
+    <style name="Theme.SumiAutomation" parent="Theme.AppCompat.Light.NoActionBar" />
+</resources>
 
