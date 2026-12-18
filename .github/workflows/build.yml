@@ -31,6 +31,7 @@ jobs:
         run: |
           SRC="app/src/main/res/raw/icon_source.png"
           if [ -f "$SRC" ]; then
+            python3 -m pip install -q Pillow || python3 -m pip install -q --break-system-packages Pillow
             rm -rf app/src/main/res/mipmap-anydpi-v26
             python3 - <<'EOF'
           from pathlib import Path
