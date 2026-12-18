@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -27,8 +27,23 @@ jobs:
           fi
           chmod +x ./gradlew
 
+      - name: Generate Launcher Icons from PNG
+        run: |
+          SRC="app/src/main/res/raw/icon_source.png"
+          if [ -f "$SRC" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+            rm -rf app/src/main/res/mipmap-anydpi-v26
+            for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+              DIR="app/src/main/res/${pair%%:*}"
+              SIZE="${pair##*:}"
+              mkdir -p "$DIR"
+              convert "$SRC" -resize "${SIZE}x${SIZE}!" "$DIR/ic_launcher.png"
+              convert "$SRC" -resize "${SIZE}x${SIZE}!" "$DIR/ic_launcher_round.png"
+            done
+          fi
+
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew :app:assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
