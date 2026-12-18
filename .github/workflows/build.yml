@@ -23,10 +23,7 @@ jobs:
       - name: Setup Gradle Wrapper
         run: |
           if [ ! -f ./gradlew ]; then
-            mkdir -p /tmp/gw
-            gradle wrapper --gradle-version 8.7 --distribution-type bin -p /tmp/gw
-            cp /tmp/gw/gradlew .
-            cp -r /tmp/gw/gradle .
+            gradle wrapper --gradle-version 8.7 --distribution-type bin -Dorg.gradle.configureondemand=false --offline || gradle wrapper --gradle-version 8.7 --distribution-type bin
           fi
           chmod +x ./gradlew
 
