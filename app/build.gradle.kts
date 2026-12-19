@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.sumiautomation.org"
+    namespace = "com.sumi.automation.org"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.sumiautomation.org"
+        applicationId = "com.sumi.automation.org"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
@@ -18,6 +18,13 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
+            applicationIdSuffix = ".debug"
         }
     }
 
@@ -33,5 +40,5 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
 }
-
