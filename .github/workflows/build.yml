@@ -24,27 +24,13 @@ jobs:
           yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null || true
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Bootstrap Gradle 8.7 Wrapper
+      - name: Install Gradle 8.7
         run: |
-          pkill -f 'GradleDaemon' || true
           DIST_DIR="$RUNNER_TEMP/gradle-8.7"
-          if [ ! -f ./gradlew ] || [ ! -f ./gradle/wrapper/gradle-wrapper.jar ]; then
-            curl -fsSL "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o "$RUNNER_TEMP/gradle-8.7.zip"
-            rm -rf "$DIST_DIR"
-            unzip -q "$RUNNER_TEMP/gradle-8.7.zip" -d "$RUNNER_TEMP"
-            "$DIST_DIR/bin/gradle" --no-daemon -Dorg.gradle.daemon=false wrapper --gradle-version 8.7 --distribution-type bin
-            "$DIST_DIR/bin/gradle" --stop || true
-          fi
-          mkdir -p gradle/wrapper
-          cat > gradle/wrapper/gradle-wrapper.properties <<'EOF'
-          distributionBase=GRADLE_USER_HOME
-          distributionPath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
-          zipStoreBase=GRADLE_USER_HOME
-          zipStorePath=wrapper/dists
-          EOF
-          chmod +x ./gradlew
-          ./gradlew --no-daemon -Dorg.gradle.daemon=false --version
+          curl -fsSL "https://services.gradle.org/distributions/gradle-8.7-bin.zip" -o "$RUNNER_TEMP/gradle-8.7.zip"
+          rm -rf "$DIST_DIR"
+          unzip -q "$RUNNER_TEMP/gradle-8.7.zip" -d "$RUNNER_TEMP"
+          "$DIST_DIR/bin/gradle" --no-daemon --version
 
       - name: Generate Launcher Icons from PNG
         run: |
@@ -75,13 +61,15 @@ jobs:
               resized.save(out_dir / "ic_launcher_round.png", format="PNG")
               print(f"Generated {folder} ({px}x{px})")
           EOF
+            ls -lh app/src/main/res/mipmap-*/ic_launcher*.png
           else
             echo "icon_source.png not found"
             exit 1
           fi
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.daemon=false --stacktrace
+        run: |
+          "$RUNNER_TEMP/gradle-8.7/bin/gradle" :app:assembleDebug --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
