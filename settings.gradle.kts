@@ -12,6 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Sumi Automation"
+rootProject.name = "SumiAutomation"
 include(":app")
-
